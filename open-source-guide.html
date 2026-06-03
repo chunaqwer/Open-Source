@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零到开源贡献者 · 完全指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #faf5ed;
+  --card: #fffef9;
+  --ink: #3b2a1c;
+  --ink-light: #6b5744;
+  --ink-muted: #9b8a7a;
+  --seal: #c0403a;
+  --seal-hover: #a8322c;
+  --seal-dim: rgba(192,64,58,0.08);
+  --seal-glow: rgba(192,64,58,0.16);
+  --gold: #b8844a;
+  --gold-dim: rgba(184,132,74,0.1);
+  --jade: #5a8a7a;
+  --jade-dim: rgba(90,138,122,0.08);
+  --code-bg: #2c241a;
+  --code-surface: #3d3225;
+  --code-text: #d4c4a8;
+  --code-accent: #e0a860;
+  --border: rgba(184,132,74,0.2);
+  --border-light: rgba(184,132,74,0.1);
+  --shadow-sm: 0 1px 4px rgba(59,42,28,0.05);
+  --shadow-md: 0 4px 20px rgba(59,42,28,0.08);
+  --radius-sm: 4px; --radius: 8px; --radius-lg: 12px;
+  --font-display: 'ZCOOL XiaoWei','Noto Serif SC','Ma Shan Zheng',serif;
+  --font-body: 'Noto Sans SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  --font-mono: 'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace;
+  --transition: 0.28s cubic-bezier(0.33,1,0.68,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:var(--font-body);background:var(--paper);color:var(--ink);
+  line-height:1.85;font-weight:400;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;font-size:15.5px;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(184,132,74,0.012) 3px,rgba(184,132,74,0.012) 4px);
+  opacity:0.5;
+}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(250,245,237,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-light);transition:all var(--transition)}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 1.5rem}
+.nav-logo{font-family:var(--font-display);font-size:1.2rem;color:var(--seal);text-decoration:none;letter-spacing:.04em;display:flex;align-items:center;gap:.35rem}
+.nav-logo .dm{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--seal);border-radius:50%;font-size:.75rem;color:var(--seal)}
+.nav-links{display:flex;gap:.1rem;list-style:none;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a{color:var(--ink-light);text-decoration:none;font-size:.72rem;font-weight:500;padding:.3rem .55rem;border-radius:var(--radius-sm);transition:all var(--transition);white-space:nowrap;letter-spacing:.02em}
+.nav-links a:hover,.nav-links a.active{color:var(--seal);background:var(--seal-dim)}
+.nav-toggle{display:none;background:none;border:1px solid var(--border);color:var(--ink);font-size:1.1rem;cursor:pointer;padding:.25rem .55rem;border-radius:var(--radius-sm);font-family:var(--font-body)}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:90vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 5rem}
+.hero-stamp{display:inline-flex;align-items:center;justify-content:center;width:90px;height:90px;border:2.5px solid var(--seal);border-radius:50%;color:var(--seal);font-family:var(--font-display);font-size:2rem;transform:rotate(-8deg);margin-bottom:2.5rem;opacity:0;animation:stampIn .7s .2s cubic-bezier(.34,1.56,.64,1) forwards;position:relative}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-8deg) scale(2.5)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+.hero-stamp::after{content:'';position:absolute;inset:-8px;border:.5px solid var(--gold);border-radius:50%;opacity:.5}
+.hero-content{position:relative;z-index:2;max-width:680px}
+.hero-eyebrow{font-size:.8rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.18em;margin-bottom:1.2rem;opacity:0;animation:fadeUp .8s .05s ease-out forwards}
+.hero h1{font-family:var(--font-display);font-size:clamp(3rem,6.5vw,4.8rem);font-weight:400;line-height:1.15;color:var(--ink);margin-bottom:1rem;opacity:0;animation:fadeUp .8s .15s ease-out forwards;letter-spacing:.02em}
+.hero h1 .accent{color:var(--seal);position:relative}
+.hero h1 .accent::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:3px;background:var(--gold);opacity:.35;border-radius:2px}
+.hero-desc{font-size:1.05rem;color:var(--ink-light);margin-bottom:2.5rem;line-height:1.9;max-width:480px;margin-left:auto;margin-right:auto;opacity:0;animation:fadeUp .8s .25s ease-out forwards}
+.hero-cta{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .8s .35s ease-out forwards}
+.hero-stats{display:flex;gap:2rem;justify-content:center;margin-top:3rem;opacity:0;animation:fadeUp .8s .45s ease-out forwards}
+.hero-stat{text-align:center}
+.hero-stat .num{font-family:var(--font-display);font-size:2rem;color:var(--seal)}
+.hero-stat .label{font-size:.72rem;color:var(--ink-muted);letter-spacing:.04em}
+
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1.8rem;border-radius:100px;font-weight:500;font-size:.9rem;text-decoration:none;transition:all var(--transition);cursor:pointer;border:none;font-family:var(--font-body);letter-spacing:.02em}
+.btn-primary{background:var(--seal);color:#fff;box-shadow:0 2px 12px var(--seal-glow)}
+.btn-primary:hover{background:var(--seal-hover);transform:translateY(-1px);box-shadow:0 4px 20px rgba(192,64,58,.3)}
+.btn-outline{background:transparent;color:var(--seal);border:1.5px solid var(--seal)}
+.btn-outline:hover{background:var(--seal-dim)}
+.btn-ghost{background:transparent;color:var(--ink-light);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--ink-light);color:var(--ink)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION */
+.section{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:4.5rem 1.8rem}
+.section-header{margin-bottom:2.5rem}
+.section-number{font-family:var(--font-mono);font-size:.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.4rem;display:flex;align-items:center;gap:.6rem}
+.section-number::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent);max-width:120px}
+.section-title{font-family:var(--font-display);font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:400;color:var(--ink);margin-bottom:.5rem;letter-spacing:.03em}
+.section-desc{color:var(--ink-light);font-size:.92rem;max-width:540px}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.card-grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.5rem 1.7rem;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.card:hover{border-color:var(--gold);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.card-icon{font-size:1.5rem;margin-bottom:.7rem;display:block}
+.card h3{font-family:var(--font-display);font-size:1.05rem;font-weight:400;margin-bottom:.4rem;color:var(--ink);letter-spacing:.03em}
+.card h4{font-size:.9rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.card p{color:var(--ink-light);font-size:.83rem;line-height:1.75}
+.card p a{color:var(--seal);text-decoration:none;border-bottom:1px solid var(--seal-dim);transition:border-color var(--transition)}
+.card p a:hover{border-color:var(--seal)}
+.card ul{list-style:none;padding:0}
+.card ul li{font-size:.83rem;color:var(--ink-light);padding:.25rem 0;padding-left:1rem;position:relative}
+.card ul li::before{content:'·';position:absolute;left:0;color:var(--gold);font-weight:700}
+
+/* TWO COLUMN */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+
+/* CODE */
+.code-block{position:relative;background:var(--code-bg);border:1px solid rgba(184,132,74,.15);border-radius:var(--radius);margin:.8rem 0;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:.45rem 1rem;background:var(--code-surface);border-bottom:1px solid rgba(184,132,74,.12)}
+.code-lang{font-family:var(--font-mono);font-size:.6rem;color:var(--code-accent);text-transform:uppercase;letter-spacing:.1em}
+.copy-btn{display:flex;align-items:center;gap:.25rem;background:transparent;border:1px solid rgba(184,132,74,.2);color:var(--code-text);padding:.2rem .55rem;border-radius:var(--radius-sm);font-size:.6rem;cursor:pointer;transition:all var(--transition);font-family:var(--font-body);opacity:.7}
+.copy-btn:hover{opacity:1;border-color:var(--gold);color:var(--code-accent)}
+.copy-btn.copied{color:#8cb89a;border-color:#8cb89a}
+.code-block pre{padding:.95rem 1.2rem;margin:0;overflow-x:auto;font-family:var(--font-mono);font-size:.75rem;line-height:1.75;color:var(--code-text);white-space:pre-wrap}
+.code-block code{font-family:var(--font-mono)}
+.inline-code{font-family:var(--font-mono);font-size:.78rem;background:rgba(184,132,74,.1);color:var(--seal);padding:.08rem .3rem;border-radius:3px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border-light);background:var(--card)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:.82rem}
+.table-wrap thead{background:rgba(184,132,74,.06)}
+.table-wrap th{padding:.8rem 1rem;text-align:left;font-family:var(--font-display);font-weight:400;color:var(--gold);font-size:.82rem;letter-spacing:.04em;border-bottom:1px solid var(--border-light)}
+.table-wrap td{padding:.65rem 1rem;border-bottom:1px solid var(--border-light);color:var(--ink-light)}
+.table-wrap tbody tr{transition:background var(--transition)}
+.table-wrap tbody tr:hover{background:rgba(184,132,74,.04)}
+.table-wrap td:first-child{font-family:var(--font-mono);font-size:.73rem;color:var(--gold);white-space:nowrap}
+
+/* FLOW */
+.flow-diagram{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;padding:1.5rem 0}
+.flow-node{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.3rem;text-align:center;min-width:115px;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.flow-node:hover{border-color:var(--seal);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.flow-node .n-icon{font-size:1.5rem;margin-bottom:.3rem;display:block}
+.flow-node .n-title{font-weight:500;font-size:.82rem;color:var(--ink)}
+.flow-node .n-sub{font-size:.68rem;color:var(--ink-muted);margin-top:.1rem}
+.flow-arrow{font-size:1.1rem;color:var(--gold);font-family:var(--font-mono)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2.8rem}
+.timeline::before{content:'';position:absolute;left:.9rem;top:0;bottom:0;width:1.5px;background:linear-gradient(180deg,var(--seal),var(--gold),var(--jade),transparent)}
+.timeline-step{position:relative;margin-bottom:1.8rem;padding:1.3rem 1.5rem;background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius-lg);transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.timeline-step:hover{border-color:var(--gold);box-shadow:var(--shadow-md)}
+.timeline-step::before{content:attr(data-step);position:absolute;left:-2.8rem;top:1.3rem;width:30px;height:30px;background:var(--paper);border:2px solid var(--seal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:.68rem;font-weight:500;color:var(--seal);transform:translateX(-50%);z-index:2}
+.timeline-step h3{font-family:var(--font-display);font-size:1.05rem;font-weight:400;margin-bottom:.35rem;color:var(--seal);letter-spacing:.03em}
+.timeline-step p{color:var(--ink-light);font-size:.83rem;line-height:1.7}
+.step-tag{display:inline-block;font-family:var(--font-body);font-size:.65rem;padding:.15rem .5rem;background:var(--seal-dim);color:var(--seal);border-radius:100px;margin-bottom:.35rem;letter-spacing:.03em}
+
+/* CALLOUT */
+.callout{display:flex;gap:.75rem;padding:.9rem 1.2rem;border-radius:var(--radius);margin:1rem 0;align-items:flex-start;font-size:.82rem;line-height:1.7}
+.callout.note{background:var(--seal-dim);border-left:3px solid var(--seal);color:var(--ink-light)}
+.callout.tip{background:var(--gold-dim);border-left:3px solid var(--gold);color:var(--ink-light)}
+.callout.good{background:var(--jade-dim);border-left:3px solid var(--jade);color:var(--ink-light)}
+.callout.warn{background:rgba(255,183,77,.1);border-left:3px solid #e8a030;color:var(--ink-light)}
+.callout .cal-icon{font-size:1.1rem;flex-shrink:0;line-height:1.7}
+.callout strong{color:var(--ink);font-weight:600}
+.callout a{color:var(--seal);text-decoration:none;border-bottom:1px solid var(--seal-dim)}
+.callout a:hover{border-color:var(--seal)}
+
+/* BLOCKQUOTE */
+blockquote{
+  font-family:var(--font-display);font-size:1.08rem;color:var(--seal);
+  text-align:center;padding:1.8rem 2rem;max-width:620px;margin:2rem auto;
+  position:relative;letter-spacing:.04em;line-height:1.75;border:none;
+}
+blockquote::before{content:'❝';display:block;font-size:2.8rem;color:var(--gold);opacity:.3;margin-bottom:.2rem;font-family:var(--font-display)}
+blockquote footer{font-size:.78rem;color:var(--ink-muted);margin-top:.8rem;font-style:normal;letter-spacing:.02em}
+blockquote footer::before{content:'—— '}
+
+/* SIDE NOTE (margin note effect) */
+.sidenote{
+  float:right;width:180px;margin-right:-210px;margin-left:1rem;
+  font-size:.72rem;color:var(--ink-muted);line-height:1.6;
+  padding:.6rem .8rem;border-left:2px solid var(--gold);font-style:italic;
+}
+@media(max-width:1100px){.sidenote{float:none;width:auto;margin:1rem 0;display:block}}
+
+/* LICENSE */
+.license-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+.license-card{background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius);padding:1.2rem 1.3rem;text-align:center;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.license-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.license-card .lic-name{font-family:var(--font-mono);font-size:1.2rem;font-weight:500;color:var(--seal);margin-bottom:.25rem}
+.license-card .lic-type{font-size:.7rem;color:var(--gold);margin-bottom:.35rem;letter-spacing:.04em}
+.license-card .lic-desc{font-size:.75rem;color:var(--ink-muted);line-height:1.6}
+
+/* GROWTH */
+.growth-row{display:flex;align-items:flex-start;justify-content:center;gap:0;flex-wrap:wrap;padding:1.5rem 0}
+.growth-step{flex:1;min-width:105px;max-width:150px;text-align:center;position:relative;padding:1.1rem .4rem}
+.growth-step::after{content:'→';position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:.95rem;color:var(--gold);font-family:var(--font-mono);opacity:.6}
+.growth-step:last-child::after{display:none}
+.growth-dot{width:54px;height:54px;border-radius:50%;margin:0 auto .55rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--border);background:var(--card);transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.growth-step:hover .growth-dot{border-color:var(--seal);box-shadow:0 0 0 6px var(--seal-dim);transform:scale(1.08)}
+.growth-step h4{font-size:.78rem;color:var(--ink);font-weight:500;margin-bottom:.15rem}
+.growth-step p{font-size:.66rem;color:var(--ink-muted);line-height:1.5}
+
+/* RESOURCE */
+.resource-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.65rem}
+.resource-item{display:flex;align-items:center;gap:.85rem;padding:.85rem 1rem;background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius);text-decoration:none;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.resource-item:hover{border-color:var(--gold);background:#fffdf7;transform:translateX(3px);box-shadow:var(--shadow-md)}
+.resource-item .res-icon{font-size:1.2rem;flex-shrink:0}
+.resource-item .res-info h4{color:var(--ink);font-size:.8rem;font-weight:500;margin-bottom:.05rem}
+.resource-item .res-info span{font-size:.66rem;color:var(--ink-muted);font-family:var(--font-mono)}
+
+/* QUICK TIP */
+.quick-tip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;background:var(--gold-dim);border:1px solid var(--gold);border-radius:100px;font-size:.7rem;color:var(--gold);font-weight:500;letter-spacing:.03em;margin:.3rem 0}
+
+/* FOOTER */
+.footer{position:relative;z-index:1;text-align:center;padding:5rem 2rem 4rem;border-top:1px solid var(--border-light);background:rgba(255,254,249,.5)}
+.footer h2{font-family:var(--font-display);font-size:1.8rem;font-weight:400;color:var(--ink);margin-bottom:.7rem;letter-spacing:.03em}
+.footer p{color:var(--ink-light);margin-bottom:1.6rem;font-size:.88rem;line-height:1.8}
+.footer-flow{font-size:.76rem;color:var(--ink-muted);margin-top:2.5rem;letter-spacing:.02em}
+.footer a{color:var(--seal);text-decoration:none;border-bottom:1px solid var(--seal-dim)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease-out,transform .7s ease-out}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* BRANCH DIAGRAM */
+.branch-diagram{display:flex;flex-direction:column;gap:.4rem;font-family:var(--font-mono);font-size:.7rem;padding:1rem 0;overflow-x:auto}
+.branch-row{display:flex;align-items:center;gap:.4rem;white-space:nowrap;padding:.3rem 0}
+.branch-label{font-weight:600;min-width:70px;color:var(--ink);font-size:.73rem}
+.branch-line{flex:1;height:2px;min-width:40px;border-radius:1px}
+.branch-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.branch-tag{font-size:.62rem;padding:.1rem .4rem;border-radius:100px;flex-shrink:0}
+.bl-master{background:var(--seal)}.bg-master{background:rgba(192,64,58,.15);color:var(--seal)}
+.bl-develop{background:var(--gold)}.bg-develop{background:rgba(184,132,74,.15);color:var(--gold)}
+.bl-feature{background:var(--jade)}.bg-feature{background:rgba(90,138,122,.15);color:var(--jade)}
+.bl-release{background:#7a8cc0}.bg-release{background:rgba(122,140,192,.15);color:#7a8cc0}
+.bl-hotfix{background:#d08060}.bg-hotfix{background:rgba(208,128,96,.15);color:#d08060}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:rgba(250,245,237,.96);backdrop-filter:blur(12px);flex-direction:column;padding:.7rem 1rem;border-bottom:1px solid var(--border-light);gap:0}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.45rem .7rem}
+  .nav-toggle{display:block}
+  .flow-diagram{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+  .timeline{padding-left:2.2rem}
+  .timeline::before{left:.65rem}
+  .timeline-step::before{left:-2.2rem;width:26px;height:26px;font-size:.62rem;top:1.2rem}
+  .growth-row{flex-direction:column;align-items:center}
+  .growth-step{max-width:100%}
+  .growth-step::after{content:'↓';right:50%;top:auto;bottom:-4px;transform:translateX(50%)}
+  .hero h1{font-size:2.2rem}
+  .hero-stats{flex-wrap:wrap;gap:1rem}
+  .section{padding:3.5rem 1.1rem}
+  .card-grid,.card-grid-3{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .card-grid,.card-grid-3,.resource-list,.license-grid{grid-template-columns:1fr}
+  .code-block pre{font-size:.68rem;padding:.75rem}
+  .hero-cta{flex-direction:column;align-items:center}
+  .btn{width:100%;justify-content:center}
+  .hero-stamp{width:70px;height:70px;font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav class="nav" id="navbar"><div class="nav-inner">
+<a href="#hero" class="nav-logo"><span class="dm">開</span> 开源完全指南</a>
+<button class="nav-toggle" id="navToggle" aria-label="菜单">目 录</button>
+<ul class="nav-links" id="navLinks">
+<li><a href="#setup">准备</a></li><li><a href="#commands">速查</a></li>
+<li><a href="#fork">工作流</a></li><li><a href="#find">找项目</a></li>
+<li><a href="#workflow">十步流程</a></li>
+<li><a href="#gitflow">分支模型</a></li>
+<li><a href="#conflicts">合并冲突</a></li>
+<li><a href="#contributing">贡献文件</a></li>
+<li><a href="#review">代码审查</a></li>
+<li><a href="#mistakes">避坑</a></li>
+<li><a href="#beyond-code">非代码贡献</a></li>
+<li><a href="#maintain">维护</a></li>
+<li><a href="#growth">成长</a></li>
+<li><a href="#resources">资源</a></li>
+</ul>
+</div></nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero" id="hero"><div class="hero-content">
+<div class="hero-stamp">開</div>
+<p class="hero-eyebrow">A Complete Guide for Students &amp; Beginners</p>
+<h1>从<span class="accent">零</span>到开源贡献者</h1>
+<p class="hero-desc">一份专为没有任何开源经验的学生编写的完全实战手册。<br>从安装 Git 到成为社区核心成员，每一步都有详尽的指引。</p>
+<div class="hero-cta">
+<a href="#workflow" class="btn btn-primary">开始学习</a>
+<a href="#find" class="btn btn-outline">寻找项目</a>
+<a href="#resources" class="btn btn-ghost">收藏资源</a>
+</div>
+<div class="hero-stats">
+<div class="hero-stat"><div class="num">15min</div><div class="label">完成第一次贡献</div></div>
+<div class="hero-stat"><div class="num">10步</div><div class="label">标准贡献流程</div></div>
+<div class="hero-stat"><div class="num">∞</div><div class="label">成长可能性</div></div>
+</div>
+</div></section>
+
+<!-- ═══════════════ 1. 准备工作 ═══════════════ -->
+<section class="section" id="setup">
+<div class="section-header reveal">
+<p class="section-number">第一章</p>
+<h2 class="section-title">准备工作：环境搭建</h2>
+<p class="section-desc">在开始贡献之前，你需要配置好本地环境和 GitHub 账号。</p>
+</div>
+
+<div class="card-grid reveal">
+<div class="card"><span class="card-icon">🖥️</span><h3>安装 Git</h3>
+<p>Windows 前往 <a href="https://git-scm.com" target="_blank">git-scm.com</a> 下载安装包，一路默认即可。Mac：<code class="inline-code">brew install git</code> ｜ Linux：<code class="inline-code">sudo apt install git</code></p></div>
+
+<div class="card"><span class="card-icon">⚙️</span><h3>配置身份信息</h3>
+<p>安装后打开终端设置用户名和邮箱（<em>务必与 GitHub 注册邮箱一致</em>）。这是你在开源世界的身份标识。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git config --global user.name "你的姓名"
+git config --global user.email "you@example.com"</code></pre></div></div>
+
+<div class="card"><span class="card-icon">🔐</span><h3>注册 GitHub 账号</h3>
+<p>前往 <a href="https://github.com" target="_blank">github.com</a> 注册。建议使用<strong>学生邮箱</strong>，可申请 <strong style="color:var(--seal)">GitHub Student Developer Pack</strong>，免费获取 Copilot、GitHub Pro、域名等大量工具与服务。</p></div>
+
+<div class="card"><span class="card-icon">🔑</span><h3>配置凭证缓存</h3>
+<p>避免反复输入密码——使用 credential helper 缓存凭证：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git config --global credential.helper 'cache --timeout=3600'</code></pre></div></div>
+</div>
+
+<div class="section-header reveal" style="margin-top:3rem">
+<p class="section-number">安全配置</p>
+<h2 class="section-title" style="font-size:1.6rem">配置 SSH 密钥（强烈推荐）</h2>
+</div>
+
+<div class="two-col reveal">
+<div class="card"><span class="card-icon">🔒</span><h3>为什么用 SSH 而非 HTTPS？</h3>
+<ul>
+<li><strong>更安全</strong>：密钥对加密，不需要在网络传输密码</li>
+<li><strong>更方便</strong>：配置一次后，无需每次输入用户名和密码</li>
+<li><strong>更可靠</strong>：不受 GitHub 密码策略变更影响</li>
+<li><strong>行业标准</strong>：绝大多数企业和开源项目都推荐 SSH</li>
+</ul></div>
+<div class="card"><span class="card-icon">📋</span><h3>配置步骤</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code># 1. 生成 SSH 密钥（一路回车即可）
+ssh-keygen -t ed25519 -C "your@email.com"
+
+# 2. 启动 ssh-agent 并添加密钥
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# 3. 复制公钥
+cat ~/.ssh/id_ed25519.pub</code></pre></div>
+<p style="margin-top:.5rem">4. 在 GitHub → Settings → SSH and GPG keys → New SSH key 粘贴公钥<br>5. 测试：<code class="inline-code">ssh -T git@github.com</code></p></div>
+</div>
+</section>
+
+<!-- ═══════════════ 2. 命令速查 ═══════════════ -->
+<section class="section" id="commands">
+<div class="section-header reveal"><p class="section-number">第二章</p><h2 class="section-title">Git 基础命令速查</h2><p class="section-desc">以下是你最常用到的 Git 命令。建议在本地逐个练习，建立肌肉记忆。</p></div>
+
+<div class="table-wrap reveal"><table>
+<thead><tr><th>命令</th><th>作用说明</th><th>使用频率</th></tr></thead>
+<tbody>
+<tr><td>git init</td><td>初始化一个新的本地 Git 仓库</td><td>★☆☆</td></tr>
+<tr><td>git clone &lt;url&gt;</td><td>将远程仓库克隆到本地</td><td>★★★</td></tr>
+<tr><td>git status</td><td>查看当前工作区文件状态</td><td>★★★</td></tr>
+<tr><td>git add &lt;file&gt;</td><td>将文件添加到暂存区</td><td>★★★</td></tr>
+<tr><td>git commit -m "msg"</td><td>提交暂存区更改并附上说明</td><td>★★★</td></tr>
+<tr><td>git push origin &lt;branch&gt;</td><td>将本地分支推送到远程仓库</td><td>★★★</td></tr>
+<tr><td>git pull</td><td>从远程仓库拉取最新代码并合并</td><td>★★★</td></tr>
+<tr><td>git checkout -b &lt;name&gt;</td><td>创建并切换到新分支</td><td>★★★</td></tr>
+<tr><td>git log --oneline</td><td>查看简洁的提交历史</td><td>★★☆</td></tr>
+<tr><td>git diff</td><td>查看文件的具体改动内容</td><td>★★☆</td></tr>
+<tr><td>git fetch upstream</td><td>从上游仓库获取最新代码（不合并）</td><td>★★☆</td></tr>
+<tr><td>git merge upstream/main</td><td>将上游主分支合并到当前分支</td><td>★★☆</td></tr>
+<tr><td>git rebase upstream/main</td><td>将当前分支变基到上游主分支</td><td>★★☆</td></tr>
+<tr><td>git stash</td><td>暂存当前修改，用于临时切换分支</td><td>★☆☆</td></tr>
+<tr><td>git branch -d &lt;name&gt;</td><td>删除本地分支</td><td>★☆☆</td></tr>
+<tr><td>git remote -v</td><td>查看当前配置的远程仓库地址</td><td>★★☆</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout note reveal" style="margin-top:1.5rem"><span class="cal-icon">📖</span>
+<p><strong>推荐：</strong><a href="https://liaoxuefeng.com/books/git/index.html" target="_blank">廖雪峰的 Git 教程</a>——中文圈最受推崇的 Git 入门教材，零基础友好。</p></div>
+
+<div class="callout tip reveal" style="margin-top:.5rem"><span class="cal-icon">💡</span>
+<p><strong>Git 和 GitHub 的区别：</strong>Git 是你电脑上的版本控制工具（命令行），GitHub 是存储代码的在线平台（网站）。你可以用 Git 管理任何项目，而 GitHub 让你和别人共享这些项目。</p></div>
+</section>
+
+<!-- ═══════════════ 3. Fork 工作流 ═══════════════ -->
+<section class="section" id="fork">
+<div class="section-header reveal"><p class="section-number">第三章</p><h2 class="section-title">理解 Fork 工作流</h2><p class="section-desc">Fork 是开源协作中最核心的概念。一旦理解这个流程，你就掌握了开源的灵魂。</p></div>
+
+<blockquote class="reveal">Fork 不是复制粘贴——它是建立一条从你的代码到原项目的桥梁。你拥有完全的创作自由，同时保持着与上游的连接。</blockquote>
+
+<div class="flow-diagram reveal">
+<div class="flow-node"><span class="n-icon">🏠</span><div class="n-title">原项目</div><div class="n-sub">Upstream Repo</div></div>
+<span class="flow-arrow">→</span>
+<div class="flow-node"><span class="n-icon">🍴</span><div class="n-title">Fork 副本</div><div class="n-sub">你的远程仓库</div></div>
+<span class="flow-arrow">→</span>
+<div class="flow-node"><span class="n-icon">💻</span><div class="n-title">本地代码</div><div class="n-sub">Clone 到电脑</div></div>
+<span class="flow-arrow">→</span>
+<div class="flow-node"><span class="n-icon">✏️</span><div class="n-title">修改提交</div><div class="n-sub">Commit & Push</div></div>
+<span class="flow-arrow">→</span>
+<div class="flow-node"><span class="n-icon">📤</span><div class="n-title">Pull Request</div><div class="n-sub">请求合并入原项目</div></div>
+</div>
+
+<div class="card-grid-3 reveal" style="margin-top:1.2rem">
+<div class="card"><span class="card-icon">🍴</span><h3>Fork · 分叉</h3><p>点击 Fork 按钮，GitHub 在你的账号下创建一个<strong>完全独立</strong>的副本。你对这个副本拥有全部控制权，所有实验都在这里进行，不会影响原项目。</p></div>
+<div class="card"><span class="card-icon">⬇️</span><h3>Clone · 克隆</h3><p>把你 Fork 的仓库下载到本地电脑，用编辑器打开。所有修改都在本地完成，不会影响任何远程仓库，可以放心折腾。</p></div>
+<div class="card"><span class="card-icon">🔄</span><h3>Upstream · 上游</h3><p>把原项目添加为 upstream 远程源。<code class="inline-code">git remote add upstream &lt;原项目URL&gt;</code>。当原项目有更新时，你可以拉取同步。</p></div>
+</div>
+
+<div class="callout tip reveal" style="margin-top:1.5rem"><span class="cal-icon">💡</span>
+<p><strong>核心理解：</strong>Fork → 你的远程仓库（origin）→ 本地仓库（local）→ 修改 → push 到 origin → PR 到 upstream。这把「你无权直接写原仓库」的约束变成了「先在自己地盘改好再提交审查」的优雅工作流。</p></div>
+</section>
+
+<!-- ═══════════════ 4. 寻找项目 ═══════════════ -->
+<section class="section" id="find">
+<div class="section-header reveal"><p class="section-number">第四章</p><h2 class="section-title">寻找适合初学者的项目</h2><p class="section-desc">选对起步项目是成功的一半。以下资源帮你快速找到标记为「欢迎新手」的任务。</p></div>
+
+<div class="card-grid reveal">
+<div class="card"><span class="card-icon">🔍</span><h3>GitHub 标签搜索</h3><p>在 GitHub 搜索框输入以下关键词：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">GitHub搜索</span></div>
+<pre><code>label:"good first issue"
+label:"first-timers-only"
+label:"help wanted"
+label:"good first issue" language:python</code></pre></div></div>
+<div class="card"><span class="card-icon">⭐</span><h3>Awesome for Beginners</h3><p>社区维护的新手友好项目汇总，按编程语言分类，找到熟悉的语言就能开始。</p><a href="https://github.com/MunGell/awesome-for-beginners" target="_blank" style="color:var(--seal);font-size:.8rem;text-decoration:none;border-bottom:1px solid var(--seal-dim)">github.com/MunGell/awesome-for-beginners →</a></div>
+<div class="card"><span class="card-icon">🎯</span><h3>First Timers Only</h3><p>专门收集适合「人生第一次贡献」的 Issue，每个任务都附有详细引导，手把手带你入门。</p><a href="https://www.firsttimersonly.com" target="_blank" style="color:var(--seal);font-size:.8rem;text-decoration:none;border-bottom:1px solid var(--seal-dim)">firsttimersonly.com →</a></div>
+<div class="card"><span class="card-icon">📋</span><h3>CodeTriage</h3><p>订阅你关心的仓库，每周收到一封邮件，列出需要帮助的 Issue。不用每天刷 GitHub，让任务自己找上门。</p><a href="https://www.codetriage.com" target="_blank" style="color:var(--seal);font-size:.8rem;text-decoration:none;border-bottom:1px solid var(--seal-dim)">codetriage.com →</a></div>
+</div>
+
+<div class="callout tip reveal" style="margin-top:1.5rem"><span class="cal-icon">🔖</span>
+<p><strong>筛选项目的六条 Checklist：</strong>① 有 LICENSE 文件（真正的开源）② 最近有提交（不是死项目）③ 有 CONTRIBUTING.md（欢迎贡献）④ Issue 有维护者回复 ⑤ README 清晰完整 ⑥ 编程语言是你学过的</p></div>
+</section>
+
+<!-- ═══════════════ 5. 完整贡献流程 ═══════════════ -->
+<section class="section" id="workflow">
+<div class="section-header reveal"><p class="section-number">第五章</p><h2 class="section-title">完整贡献流程 · 十步</h2><p class="section-desc">这是你每次贡献都会走的标准流程。以修复一个文档错误为例，从头到尾跟着做一遍。</p></div>
+
+<blockquote class="reveal">Fork → Clone → 添加上游 → 同步代码 → 创建分支 → 写代码 → Commit → Push → 创建 Pull Request → 根据反馈修改 → 合并成功 🎉</blockquote>
+
+<div class="timeline reveal">
+<div class="timeline-step" data-step="1"><span class="step-tag">GitHub 网页</span><h3>Fork 项目</h3><p>进入你想贡献的项目页面，点击右上角的 <strong style="color:var(--seal)">Fork</strong> 按钮。几秒钟后你的账号下就会出现一个一模一样的副本。</p></div>
+<div class="timeline-step" data-step="2"><span class="step-tag">终端命令</span><h3>Clone 到本地</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git clone git@github.com:你的用户名/项目名.git
+cd 项目名</code></pre></div></div>
+<div class="timeline-step" data-step="3"><span class="step-tag">终端命令</span><h3>添加 Upstream 远程源</h3><p><strong style="color:var(--seal)">最关键的一步！</strong>不添加 upstream 就无法同步原项目的最新代码。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git remote add upstream git@github.com:原作者/项目名.git
+git remote -v  # 验证：应看到 origin 和 upstream</code></pre></div></div>
+<div class="timeline-step" data-step="4"><span class="step-tag">终端命令</span><h3>同步最新代码</h3><p>修改之前先确保本地代码和原项目一致——避免不必要的合并冲突。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git fetch upstream
+git checkout main
+git merge upstream/main</code></pre></div></div>
+<div class="timeline-step" data-step="5"><span class="step-tag">终端命令</span><h3>创建功能分支</h3><p><strong style="color:var(--seal)">永远不要直接在 main 上修改代码！</strong>为每个功能创建独立分支。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git checkout -b fix/issue-42-typo-readme
+# 命名约定：feat/描述 fix/描述 docs/描述 chore/描述</code></pre></div></div>
+<div class="timeline-step" data-step="6"><span class="step-tag">编辑器+终端</span><h3>修改代码 & 提交</h3><p>用清晰的 commit message 记录修改。好的提交信息是开源世界的通行证。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git status                  # 查看修改了哪些文件
+git add 文件名               # 加入暂存区
+git commit -m "fix(readme): 修正安装步骤中的拼写错误"
+
+# Conventional Commits 规范：
+# feat(scope): 新功能  fix(scope): 修复
+# docs: 文档  test: 测试  chore: 杂项</code></pre></div></div>
+<div class="timeline-step" data-step="7"><span class="step-tag">终端命令</span><h3>推送到你的 Fork</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git push origin fix/issue-42-typo-readme</code></pre></div></div>
+<div class="timeline-step" data-step="8"><span class="step-tag">GitHub 网页</span><h3>创建 Pull Request</h3><p>打开你 Fork 的 GitHub 页面，点击绿色的 <strong style="color:var(--jade)">"Compare & pull request"</strong> 按钮。描述中说明：<em>做了什么、为什么做、如何测试、关联 Issue 编号。</em></p></div>
+<div class="timeline-step" data-step="9"><span class="step-tag">互动修改</span><h3>等待审查 & 根据反馈修改</h3><p>在<strong>同一个分支</strong>上继续修改并 push，PR 会自动更新，不需要重新创建。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git add .
+git commit -m "fix: 根据 review 意见调整格式"
+git push origin fix/issue-42-typo-readme</code></pre></div></div>
+<div class="timeline-step" data-step="10"><span class="step-tag">终端命令</span><h3>合并后清理</h3><p>你的 PR 被合并后，切回主分支拉取最新代码——你的贡献已经在里面了！</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git checkout main
+git fetch upstream && git merge upstream/main
+git branch -d fix/issue-42-typo-readme
+git push origin main</code></pre></div></div>
+</div>
+</section>
+
+<!-- ═══════════════ 6. Git Flow 分支模型 ═══════════════ -->
+<section class="section" id="gitflow">
+<div class="section-header reveal"><p class="section-number">第六章</p><h2 class="section-title">Git Flow 分支模型详解</h2><p class="section-desc">Git Flow 是业界最广泛使用的分支管理规范。理解它让你在团队协作中游刃有余。</p></div>
+
+<div class="reveal" style="background:var(--card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.8rem;margin-bottom:1.5rem">
+<h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:1.2rem;color:var(--ink);letter-spacing:.03em">📐 五种核心分支类型</h3>
+<div class="branch-diagram">
+<div class="branch-row"><span class="branch-label">master</span><div class="branch-line bl-master"></div><span class="branch-dot bl-master"></span><span class="branch-tag bg-master">生产环境</span></div>
+<div class="branch-row"><span class="branch-label" style="padding-left:20px">develop</span><div class="branch-line bl-develop"></div><span class="branch-dot bl-develop"></span><span class="branch-tag bg-develop">开发主线</span></div>
+<div class="branch-row"><span class="branch-label" style="padding-left:40px">feature/*</span><div class="branch-line bl-feature"></div><span class="branch-dot bl-feature"></span><span class="branch-tag bg-feature">新功能</span></div>
+<div class="branch-row"><span class="branch-label" style="padding-left:20px">release/*</span><div class="branch-line bl-release"></div><span class="branch-dot bl-release"></span><span class="branch-tag bg-release">发布准备</span></div>
+<div class="branch-row"><span class="branch-label">hotfix/*</span><div class="branch-line bl-hotfix"></div><span class="branch-dot bl-hotfix"></span><span class="branch-tag bg-hotfix">紧急修复</span></div>
+</div></div>
+
+<div class="card-grid-3 reveal" style="margin-top:1rem">
+<div class="card"><span class="card-icon" style="color:var(--seal)">●</span><h3>master/main</h3><p><strong>生产环境代码。</strong>只接受来自 release 和 hotfix 分支的合并。每个 commit 都应该对应一个可发布的版本。永久存在。</p></div>
+<div class="card"><span class="card-icon" style="color:var(--gold)">●</span><h3>develop</h3><p><strong>开发主线。</strong>所有 feature 分支最终合并到这里。存放最新的开发成果，是下一次发布的起点。永久存在。</p></div>
+<div class="card"><span class="card-icon" style="color:var(--jade)">●</span><h3>feature/*</h3><p><strong>功能分支。</strong>从 develop 分出，开发完成后合并回 develop。命名如 <code class="inline-code">feature/user-login</code>。临时分支，合并后删除。</p></div>
+<div class="card"><span class="card-icon" style="color:#7a8cc0">●</span><h3>release/*</h3><p><strong>发布准备分支。</strong>从 develop 分出，只修 bug 不加新功能。完成后合并到 master <em>和</em> develop。临时分支。</p></div>
+<div class="card"><span class="card-icon" style="color:#d08060">●</span><h3>hotfix/*</h3><p><strong>紧急修复分支。</strong>从 master 分出，修复生产环境 bug。完成后合并到 master <em>和</em> develop。临时分支。</p></div>
+</div>
+
+<div class="callout tip reveal" style="margin-top:1.5rem"><span class="cal-icon">💡</span>
+<p><strong>作为初学者需要记住：</strong>大多数开源项目使用简化版 Git Flow——你只需要从 main 分出一个 feature/fix 分支，改完发起 PR 即可。但了解完整模型会让你在参与大型项目时不会迷失方向。</p></div>
+</section>
+
+<!-- ═══════════════ 7. 合并冲突 ═══════════════ -->
+<section class="section" id="conflicts">
+<div class="section-header reveal"><p class="section-number">第七章</p><h2 class="section-title">合并冲突解决指南</h2><p class="section-desc">合并冲突不是 bug，而是 Git 在保护你的代码。学会解决冲突是成长的必经之路。</p></div>
+
+<div class="card-grid reveal">
+<div class="card"><span class="card-icon">⚠️</span><h3>为什么会发生冲突？</h3><p>当两个人修改了<strong>同一个文件的同一行</strong>，Git 无法自动判断谁的版本是正确的。这通常发生在：长期未同步后提交、多人同时改同一功能、rebase 操作中。</p></div>
+<div class="card"><span class="card-icon">🔍</span><h3>如何识别冲突？</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">冲突标记</span></div>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+你的修改（当前分支）
+=======
+别人的修改（要合并的分支）
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature-branch</code></pre></div></div>
+</div>
+
+<div class="card-grid-3 reveal" style="margin-top:1rem">
+<div class="card"><span class="card-icon">1</span><h3>查看冲突文件</h3><p>运行 <code class="inline-code">git status</code>，标记为 "both modified" 的文件就是冲突文件。用编辑器打开它们。</p></div>
+<div class="card"><span class="card-icon">2</span><h3>手动解决</h3><p>编辑文件，删除冲突标记（&lt;&lt;&lt;&lt;&lt;&lt;&lt; / ======= / &gt;&gt;&gt;&gt;&gt;&gt;&gt;），保留你想要的代码版本，或整合两者。</p></div>
+<div class="card"><span class="card-icon">3</span><h3>标记为已解决</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>git add 冲突文件名
+git commit -m "merge: 解决与 feature-x 的冲突"</code></pre></div></div>
+</div>
+
+<div class="two-col reveal" style="margin-top:1.5rem">
+<div class="card"><span class="card-icon">🛠️</span><h3>推荐的可视化工具</h3><ul>
+<li><strong>VS Code 内置合并编辑器</strong>：最方便，直接在当前/传入/结果三栏中选择</li>
+<li><strong>GitHub Desktop</strong>：图形化解决冲突，适合不习惯命令行的同学</li>
+<li><strong>GitKraken</strong>：最直观的 Git GUI，有免费版</li>
+<li><strong>命令行</strong>：<code class="inline-code">git mergetool</code> 启动配置的合并工具</li>
+</ul></div>
+<div class="card"><span class="card-icon">🛡️</span><h3>预防冲突的最佳实践</h3><ul>
+<li><strong>频繁同步</strong>：开始工作前先 <code class="inline-code">git fetch upstream && git merge upstream/main</code></li>
+<li><strong>小步提交</strong>：小而频繁的 commit 比大块的更改更不容易引起冲突</li>
+<li><strong>沟通</strong>：在 Issue 中说明你在做什么，避免和其他贡献者撞车</li>
+<li><strong>使用 rebase</strong>：<code class="inline-code">git pull --rebase</code> 保持线性历史，减少冲突概率</li>
+</ul></div>
+</div>
+
+<div class="callout warn reveal" style="margin-top:1rem"><span class="cal-icon">⚠️</span>
+<p><strong>初学者警告：</strong>遇到冲突时不要慌，不要盲目接受一方的版本。仔细阅读两边的代码，确保你的修改和别人的修改都被妥善保留。如果不确定，在 PR 的评论区询问维护者。</p></div>
+</section>
+
+<!-- ═══════════════ 8. CONTRIBUTING.md ═══════════════ -->
+<section class="section" id="contributing">
+<div class="section-header reveal"><p class="section-number">第八章</p><h2 class="section-title">CONTRIBUTING.md 详解</h2><p class="section-desc">CONTRIBUTING.md 是开源项目的「贡献说明书」。读懂它，你就知道怎么正确地参与项目。</p></div>
+
+<div class="two-col reveal">
+<div class="card"><span class="card-icon">📋</span><h3>它应该包含什么</h3><ul>
+<li><strong>欢迎语</strong>：表达对贡献者的欢迎</li>
+<li><strong>行为准则引用</strong>：链接到 CODE_OF_CONDUCT.md</li>
+<li><strong>环境搭建说明</strong>：如何安装依赖、运行项目</li>
+<li><strong>开发工作流</strong>：分支命名、commit 格式、PR 流程</li>
+<li><strong>测试指南</strong>：如何运行测试、测试放在哪里</li>
+<li><strong>代码风格</strong>：使用的 linter/formatter 配置</li>
+<li><strong>Issue/PR 模板引用</strong>：指向模板文件</li>
+<li><strong>沟通渠道</strong>：Slack/Discord/邮件列表/讨论区</li>
+</ul></div>
+<div class="card"><span class="card-icon">📝</span><h3>模板示例</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">markdown · CONTRIBUTING.md</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code># 贡献指南
+
+欢迎！很高兴你考虑为本项目做贡献。
+
+## 行为准则
+请阅读我们的 [行为准则](CODE_OF_CONDUCT.md)。
+
+## 如何贡献
+1. Fork 本仓库
+2. 创建你的功能分支: `git checkout -b feat/xxx`
+3. 提交你的改动: `git commit -m 'feat: xxx'`
+4. 推送到分支: `git push origin feat/xxx`
+5. 发起 Pull Request
+
+## 开发环境
+```bash
+npm install
+npm run dev
+```
+
+## 运行测试
+```bash
+npm test
+```
+
+## 代码风格
+本项目使用 ESLint + Prettier。
+提交前请运行: `npm run lint`</code></pre></div></div>
+</div>
+</section>
+
+<!-- ═══════════════ 9. PR 模板 + Fork同步 ═══════════════ -->
+<section class="section" id="pr-templates">
+<div class="section-header reveal"><p class="section-number">第九章</p><h2 class="section-title">PR 描述模板 & 保持 Fork 同步</h2><p class="section-desc">好的 PR 描述让审查者迅速理解你的意图。保持 Fork 与上游同步避免合并冲突。</p></div>
+
+<div class="two-col reveal">
+<div class="card"><span class="card-icon">📮</span><h3>中文 PR 描述模板</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">markdown</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>## 📝 概述
+简要描述这个 PR 做了什么。
+
+## 🔧 改动内容
+- 具体改动 1
+- 具体改动 2
+
+## 🤔 为什么这么做
+解释你的设计决策和替代方案。
+
+## 🧪 如何测试
+1. 步骤一
+2. 步骤二
+3. 预期结果
+
+## 📎 关联 Issue
+Closes #42
+
+## 📸 截图（如适用）
+（拖放截图到这里）</code></pre></div></div>
+<div class="card"><span class="card-icon">🔄</span><h3>保持 Fork 与上游同步</h3><p>原项目每天都在更新，你的 Fork 会逐渐落后。定期同步避免差距越来越大：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code># 方法一：merge（推荐初学者）
+git fetch upstream
+git checkout main
+git merge upstream/main
+git push origin main
+
+# 方法二：rebase（更干净的历史）
+git fetch upstream
+git checkout main
+git rebase upstream/main
+git push origin main
+
+# 同步功能分支
+git checkout feat/my-feature
+git rebase main</code></pre></div>
+<div class="callout tip" style="margin-top:.8rem"><span class="cal-icon">💡</span><p><strong>merge vs rebase：</strong>merge 保留完整历史，更安全；rebase 让历史更整洁但改写了提交记录。初学者建议用 merge，团队有要求时再用 rebase。</p></div></div>
+</div>
+</section>
+
+<!-- ═══════════════ 10. 代码审查 ═══════════════ -->
+<section class="section" id="review">
+<div class="section-header reveal"><p class="section-number">第十章</p><h2 class="section-title">处理代码审查反馈</h2><p class="section-desc">审查意见不是批评——它是免费的、来自资深开发者的代码指导课。</p></div>
+
+<div class="card-grid-3 reveal">
+<div class="card"><span class="card-icon">🧘</span><h3>调整心态</h3><p>每条 comment 都在帮项目（和你）变得更好。不要有防御心理。即使不同意，也先礼貌说明理由再讨论。</p></div>
+<div class="card"><span class="card-icon">🔬</span><h3>本地复现</h3><p>收到反馈后先在本地复现问题。只有在理解问题本质之后才动手改代码。</p></div>
+<div class="card"><span class="card-icon">💬</span><h3>礼貌回复</h3><p>中文参考：「谢谢反馈！已根据建议修改并补充测试，麻烦再看一下。」<br>英文参考：<em>"Thanks for the review! I've addressed the feedback, PTAL."</em></p></div>
+</div>
+
+<div class="table-wrap reveal" style="margin-top:1.5rem"><table>
+<thead><tr><th>审查意见类型</th><th>如何处理</th><th>优先级</th></tr></thead>
+<tbody>
+<tr><td>代码风格问题</td><td>按项目规范修改，参考 .editorconfig 或 ESLint</td><td>高</td></tr>
+<tr><td>逻辑问题/bug</td><td>仔细分析，确实有问题就修改</td><td>最高</td></tr>
+<tr><td>需要补充测试</td><td>添加单元测试，确保覆盖你的改动</td><td>高</td></tr>
+<tr><td>需要补充文档</td><td>更新相关 .md 文件</td><td>中</td></tr>
+<tr><td>设计/架构讨论</td><td>礼貌解释设计考量，接受更好的方案</td><td>中</td></tr>
+<tr><td>建议拆分 PR</td><td>把大 PR 拆成多个小 PR</td><td>中</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<!-- ═══════════════ 11. 常见错误 ═══════════════ -->
+<section class="section" id="mistakes">
+<div class="section-header reveal"><p class="section-number">第十一章</p><h2 class="section-title">初学者常见错误与避坑指南</h2><p class="section-desc">每个人都会犯错。提前知道这些坑，你就可以优雅地绕过去。</p></div>
+
+<div class="card-grid-3 reveal">
+<div class="card"><span class="card-icon">❌</span><h3>直接在 main 分支上修改</h3><p><strong>正确做法：</strong>每次贡献都创建新的功能分支 <code class="inline-code">git checkout -b feat/xxx</code>。main 分支只用于同步上游。</p></div>
+<div class="card"><span class="card-icon">❌</span><h3>一个 PR 塞太多改动</h3><p><strong>正确做法：</strong>一个 PR 只解决一个问题。多个独立改动 = 多个独立 PR。小而聚焦的 PR 更容易被合并。</p></div>
+<div class="card"><span class="card-icon">❌</span><h3>不读 CONTRIBUTING.md</h3><p><strong>正确做法：</strong>贡献前必读项目的贡献指南。每个项目的分支命名、commit 格式、测试要求可能都不同。</p></div>
+<div class="card"><span class="card-icon">❌</span><h3>Commit 信息太随意</h3><p><strong>正确做法：</strong>遵循 Conventional Commits 格式。好的 commit message 说明「做了什么」和「为什么」，而不是「改了个bug」。</p></div>
+<div class="card"><span class="card-icon">❌</span><h3>PR 被要求修改后放弃</h3><p><strong>正确做法：</strong>审查意见是正常流程。在同一分支上继续修改、继续 push，PR 会自动更新。坚持到底才是真正的贡献者。</p></div>
+<div class="card"><span class="card-icon">❌</span><h3>不测试就提交 PR</h3><p><strong>正确做法：</strong>在本地运行项目的测试套件，确保你的改动没有破坏已有功能。如果项目有 CI，关注 CI 是否通过。</p></div>
+</div>
+
+<blockquote class="reveal">我的第一个 PR 被拒绝了三次才最终合并。每一次拒绝都让我学到了新东西。现在回头看，那些意见都是对的。<footer>一位开源贡献者的回忆</footer></blockquote>
+</section>
+
+<!-- ═══════════════ 12. 非代码贡献 ═══════════════ -->
+<section class="section" id="beyond-code">
+<div class="section-header reveal"><p class="section-number">第十二章</p><h2 class="section-title">开源不只是写代码</h2><p class="section-desc">代码只是开源项目的一部分。以下非代码贡献方式同样重要——而且往往是初学者的最佳切入点。</p></div>
+
+<div class="card-grid reveal">
+<div class="card"><span class="card-icon">📝</span><h3>改进文档</h3><p>修正拼写错误、补充安装说明、添加使用示例、翻译文档到其他语言。这是最容易上手、价值被严重低估的贡献方式。freeCodeCamp 的翻译项目就是一个极好的起点。</p></div>
+<div class="card"><span class="card-icon">🎨</span><h3>设计与用户体验</h3><p>改进项目网站或 Logo、优化 UI 交互、设计宣传物料。很多开源项目的维护者是后端工程师，他们急需设计方面的帮助。</p></div>
+<div class="card"><span class="card-icon">🧪</span><h3>测试与 Bug 报告</h3><p>使用项目的最新版本，报告发现的 bug。一个好的 bug 报告应包含：复现步骤、预期行为、实际行为、环境信息（OS、版本号）、截图。</p></div>
+<div class="card"><span class="card-icon">💬</span><h3>回答问题</h3><p>在 Issue 区、Discussion 区、Stack Overflow 上回答其他用户的问题。帮助他人解决问题本身就是一种高价值的贡献。</p></div>
+<div class="card"><span class="card-icon">📣</span><h3>推广与社区建设</h3><p>写博客介绍项目、在社交媒体上分享使用体验、组织线下 meetup、制作视频教程。帮助项目获得更多用户和贡献者。</p></div>
+<div class="card"><span class="card-icon">🌍</span><h3>翻译与本地化</h3><p>将项目文档、UI 界面翻译成中文。这直接帮助了所有中文用户，是影响力极大的贡献方式。许多大型项目（如 React、Vue）都有专门的翻译团队。</p></div>
+</div>
+</section>
+
+<!-- ═══════════════ 13. 社区参与 ═══════════════ -->
+<section class="section" id="community">
+<div class="section-header reveal"><p class="section-number">第十三章</p><h2 class="section-title">如何参与社区讨论</h2><p class="section-desc">开源的本质是社区。代码可以独自写，但影响力来自与他人的协作与交流。</p></div>
+
+<div class="card-grid-3 reveal">
+<div class="card"><span class="card-icon">💡</span><h3>Issue 讨论礼仪</h3><ul>
+<li><strong>先搜索再提问</strong>：确认没有人提过相同的问题</li>
+<li><strong>提供上下文</strong>：说明你的环境、版本、期望和实际结果</li>
+<li><strong>不要 "+1"</strong>：用 👍 表情投票，不要发无意义评论</li>
+<li><strong>保持尊重</strong>：维护者大多是用业余时间维护项目</li>
+<li><strong>关闭已解决的 Issue</strong>：如果问题解决了，告诉别人怎么解决的</li>
+</ul></div>
+<div class="card"><span class="card-icon">📧</span><h3>邮件列表 & Discussion</h3><ul>
+<li><strong>邮件列表</strong>：大型项目（Linux、Apache）的主要沟通渠道</li>
+<li><strong>GitHub Discussions</strong>：项目的论坛，适合开放式讨论</li>
+<li><strong>Discord/Slack</strong>：实时聊天，快速问答和日常交流</li>
+<li><strong>订阅通知</strong>：Watch → Custom → 选择关注的内容类型</li>
+</ul></div>
+<div class="card"><span class="card-icon">🤝</span><h3>从提问者到回答者</h3><p>成长路径：</p>
+<ul>
+<li><strong>第1-2个月</strong>：阅读 Issue 和 PR，了解社区文化</li>
+<li><strong>第3-4个月</strong>：开始回答自己遇到过的问题</li>
+<li><strong>第5-6个月</strong>：帮助分类 Issue、复现 bug</li>
+<li><strong>6个月后</strong>：你已经有能力指导新人了</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ═══════════════ 14. 维护实践 ═══════════════ -->
+<section class="section" id="maintain">
+<div class="section-header reveal"><p class="section-number">第十四章</p><h2 class="section-title">开源项目维护最佳实践</h2><p class="section-desc">了解维护者的工作方式，不仅帮你更好地贡献，也为未来成为维护者做准备。</p></div>
+
+<div class="card-grid reveal">
+<div class="card"><span class="card-icon">📝</span><h3>必备文档四件套</h3><p><strong>README.md</strong>（项目介绍+快速开始）、<strong>CONTRIBUTING.md</strong>（贡献指南）、<strong>CODE_OF_CONDUCT.md</strong>（行为准则）、<strong>LICENSE</strong>（许可证）。这四份文档是一个项目的第一印象。</p></div>
+<div class="card"><span class="card-icon">🏷️</span><h3>善用标签管理</h3><p><code class="inline-code">good first issue</code> 吸引新手、<code class="inline-code">help wanted</code> 寻求帮助、<code class="inline-code">bug</code>/<code class="inline-code">enhancement</code>/<code class="inline-code">documentation</code> 分类管理。标签是维护者最高效的沟通工具。</p></div>
+<div class="card"><span class="card-icon">✅</span><h3>PR 审查清单</h3><p>① 代码逻辑正确 ② 测试通过 ③ 代码风格一致 ④ 文档已更新 ⑤ 没有引入安全漏洞。利用 GitHub Actions 自动化前两项，让人工审查聚焦在逻辑和设计上。</p></div>
+<div class="card"><span class="card-icon">👥</span><h3>建设健康社区</h3><p>保持友好包容的语气。认可每一位贡献者。发布 Roadmap。及时关闭不活跃的 Issue。设立行为准则并执行。健康的社区比完美的代码更重要。</p></div>
+</div>
+
+<div style="margin-top:2.5rem" class="reveal">
+<div class="section-header" style="margin-bottom:1rem"><p class="section-number">自动化</p><h2 class="section-title" style="font-size:1.6rem">GitHub Actions CI/CD 示例</h2></div>
+<div class="code-block"><div class="code-header"><span class="code-lang">yaml · .github/workflows/ci.yml</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre><code>name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build</code></pre></div>
+</div>
+
+<div style="margin-top:2.5rem" class="reveal">
+<div class="section-header" style="margin-bottom:1rem"><p class="section-number">法律基础</p><h2 class="section-title" style="font-size:1.6rem">开源许可证速查</h2></div>
+<div class="license-grid">
+<div class="license-card"><div class="lic-name">MIT</div><div class="lic-type">最宽松</div><div class="lic-desc">随便使用，保留版权声明即可。最大化采用率。</div></div>
+<div class="license-card"><div class="lic-name">Apache 2.0</div><div class="lic-type">宽松+专利</div><div class="lic-desc">包含专利授权条款，企业级首选。</div></div>
+<div class="license-card"><div class="lic-name">GPL v3</div><div class="lic-type">强制开源</div><div class="lic-desc">衍生作品必须同样使用 GPL。保护代码自由。</div></div>
+<div class="license-card"><div class="lic-name">BSD</div><div class="lic-type">非常宽松</div><div class="lic-desc">类似 MIT，适合学术和研究项目。</div></div>
+</div></div>
+</section>
+
+<!-- ═══════════════ 15. 成长路径 ═══════════════ -->
+<section class="section" id="growth">
+<div class="section-header reveal"><p class="section-number">第十五章</p><h2 class="section-title">从初次贡献到社区成员</h2><p class="section-desc">每个资深开源贡献者都从小小的拼写修正开始。以下是被无数人验证过的成长路径。</p></div>
+
+<div class="growth-row reveal">
+<div class="growth-step"><div class="growth-dot">📝</div><h4>第一次贡献</h4><p>修正拼写<br>改进文档</p></div>
+<div class="growth-step"><div class="growth-dot">🐛</div><h4>第二次贡献</h4><p>修复简单 bug</p></div>
+<div class="growth-step"><div class="growth-dot">💬</div><h4>参与社区</h4><p>回答 Issue<br>帮助分类</p></div>
+<div class="growth-step"><div class="growth-dot">✨</div><h4>提交功能</h4><p>中等难度<br>功能 PR</p></div>
+<div class="growth-step"><div class="growth-dot">⭐</div><h4>常客贡献者</h4><p>被社区<br>认可信赖</p></div>
+<div class="growth-step"><div class="growth-dot">👑</div><h4>维护者</h4><p>被邀请成为<br>Maintainer</p></div>
+</div>
+
+<div class="card-grid-3 reveal" style="margin-top:2rem">
+<div class="card"><span class="card-icon">📖</span><h3>从文档开始</h3><p>第一个 PR 可以是修正拼写、改进或翻译文档。门槛低但价值高——好文档是好项目的基石。</p></div>
+<div class="card"><span class="card-icon">🔍</span><h3>先读懂再修改</h3><p>写新功能前花时间阅读项目架构。理解代码风格和设计模式，你的 PR 会更易被接受。</p></div>
+<div class="card"><span class="card-icon">🎯</span><h3>一次只做一件事</h3><p>一个 PR = 一个问题。小而聚焦的 PR 更容易审查、更少出错、更快被合并。</p></div>
+<div class="card"><span class="card-icon">📅</span><h3>参与开源活动</h3><p>关注 <strong>Hacktoberfest</strong>（每年十月）、<strong>Google Summer of Code</strong>、<strong>开源之夏</strong>、<strong>中国开源年会</strong> 等活动。</p></div>
+<div class="card"><span class="card-icon">📋</span><h3>记录贡献历程</h3><p>在 GitHub Profile README 中展示你的贡献。这是你的「开源简历」——求职和建立品牌的无价资产。</p></div>
+<div class="card"><span class="card-icon">🤝</span><h3>在 Issue 区活跃</h3><p>回答问题、复现 bug、帮助分类。维护者会注意到你——这是成为核心贡献者最可靠的路径。</p></div>
+</div>
+</section>
+
+<!-- ═══════════════ 16. 资源 ═══════════════ -->
+<section class="section" id="resources">
+<div class="section-header reveal"><p class="section-number">附录</p><h2 class="section-title">推荐资源与工具箱</h2><p class="section-desc">收藏这些资源——它们会在你的开源之路上持续提供帮助。</p></div>
+
+<div class="resource-list reveal">
+<a href="https://github.com/firstcontributions/first-contributions" target="_blank" class="resource-item"><span class="res-icon">🎮</span><div class="res-info"><h4>First Contributions · 练手项目</h4><span>github.com/firstcontributions/first-contributions</span></div></a>
+<a href="https://liaoxuefeng.com/books/git/index.html" target="_blank" class="resource-item"><span class="res-icon">📚</span><div class="res-info"><h4>廖雪峰 · Git 教程</h4><span>liaoxuefeng.com/books/git</span></div></a>
+<a href="https://opensource.guide" target="_blank" class="resource-item"><span class="res-icon">📖</span><div class="res-info"><h4>GitHub 官方开源指南</h4><span>opensource.guide</span></div></a>
+<a href="https://rogerdudler.github.io/git-guide/index.zh.html" target="_blank" class="resource-item"><span class="res-icon">⚡</span><div class="res-info"><h4>Git 简明指南 · 中文</h4><span>rogerdudler.github.io/git-guide</span></div></a>
+<a href="https://docs.github.com/zh" target="_blank" class="resource-item"><span class="res-icon">📘</span><div class="res-info"><h4>GitHub 官方文档 · 中文</h4><span>docs.github.com/zh</span></div></a>
+<a href="https://www.freecodecamp.org/chinese" target="_blank" class="resource-item"><span class="res-icon">🎓</span><div class="res-info"><h4>freeCodeCamp 中文版</h4><span>freecodecamp.org/chinese</span></div></a>
+<a href="https://github.com/MunGell/awesome-for-beginners" target="_blank" class="resource-item"><span class="res-icon">⭐</span><div class="res-info"><h4>Awesome for Beginners</h4><span>github.com/MunGell/awesome-for-beginners</span></div></a>
+<a href="https://www.firsttimersonly.com" target="_blank" class="resource-item"><span class="res-icon">🎯</span><div class="res-info"><h4>First Timers Only</h4><span>firsttimersonly.com</span></div></a>
+<a href="https://up-for-grabs.net" target="_blank" class="resource-item"><span class="res-icon">📋</span><div class="res-info"><h4>Up For Grabs</h4><span>up-for-grabs.net</span></div></a>
+<a href="https://www.codetriage.com" target="_blank" class="resource-item"><span class="res-icon">📬</span><div class="res-info"><h4>CodeTriage · 邮件订阅</h4><span>codetriage.com</span></div></a>
+<a href="https://github.com/topics/good-first-issue" target="_blank" class="resource-item"><span class="res-icon">🔍</span><div class="res-info"><h4>GitHub Topics: good-first-issue</h4><span>github.com/topics/good-first-issue</span></div></a>
+<a href="https://education.github.com/pack" target="_blank" class="resource-item"><span class="res-icon">🎒</span><div class="res-info"><h4>GitHub Student Developer Pack</h4><span>education.github.com/pack</span></div></a>
+</div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="footer">
+<h2>现在就完成你的第一次贡献</h2>
+<p>打开 <a href="https://github.com/firstcontributions/first-contributions" target="_blank">firstcontributions/first-contributions</a>，<br>按照十步流程提交你的第一个 Pull Request。<br>只需要十五分钟——你将成为真正的开源贡献者。</p>
+<a href="https://github.com/firstcontributions/first-contributions" target="_blank" class="btn btn-primary">开始练习</a>
+<p class="footer-flow">Fork → Clone → 添加上游 → 创建分支 → 写代码 → Commit → Push → 创建 PR → 根据反馈修改 → 合并成功 🎉</p>
+</footer>
+
+<script>
+function copyCode(btn){
+  const pre=btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(()=>{
+    btn.textContent='已复制 ✓';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='复制';btn.classList.remove('copied')},2000);
+  });
+}
+const navToggle=document.getElementById('navToggle'),navLinks=document.getElementById('navLinks');
+if(navToggle&&navLinks){
+  navToggle.addEventListener('click',()=>navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+}
+const revealEls=document.querySelectorAll('.reveal');
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.06,rootMargin:'0px 0px -30px 0px'});
+revealEls.forEach(el=>observer.observe(el));
+const sections=document.querySelectorAll('section[id]'),navAs=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-140)current=s.getAttribute('id')});
+  navAs.forEach(a=>{a.classList.remove('active');if(a.getAttribute('href')==='#'+current)a.classList.add('active')});
+});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    const t=document.querySelector(this.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
